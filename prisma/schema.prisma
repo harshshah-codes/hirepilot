@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  resumes       Resume[]
+  analyses      Analysis[]
+  conversations Conversation[]
+}
+
+model Resume {
+  id        String   @id @default(cuid())
+  userId    String
+  filename  String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  analyses Analysis[]
+
+  @@index([userId])
+}
+
+model Analysis {
+  id             String   @id @default(cuid())
+  userId         String
+  resumeId       String
+  jobDescription String
+  jobTitle       String?
+  company        String?
+  matchScore     Int
+  summary        String
+  missingSkills  String[]
+  missingKeywords String[]
+  strengths      String[]
+  weaknesses     String[]
+  resumeImprovements String[]
+  interviewRiskAreas String[]
+  topActions     String[]
+  rawResponse    Json?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resume        Resume         @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  conversations Conversation[]
+
+  @@index([userId])
+  @@index([resumeId])
+}
+
+model Conversation {
+  id         String   @id @default(cuid())
+  analysisId String
+  userId     String
+  title      String   @default("Career Coaching Session")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  analysis Analysis       @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages Message[]
+
+  @@index([analysisId])
+  @@index([userId])
+}
+
+model Message {
+  id             String   @id @default(cuid())
+  conversationId String
+  role           String
+  content        String
+  createdAt      DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+}
