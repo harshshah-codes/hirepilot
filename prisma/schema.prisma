@@ -17,6 +17,7 @@ model User {
   resumes       Resume[]
   analyses      Analysis[]
   conversations Conversation[]
+  quizSessions  QuizSession[]
 }
 
 model Resume {
@@ -56,6 +57,7 @@ model Analysis {
   user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   resume        Resume         @relation(fields: [resumeId], references: [id], onDelete: Cascade)
   conversations Conversation[]
+  quizSessions  QuizSession[]
 
   @@index([userId])
   @@index([resumeId])
@@ -75,6 +77,40 @@ model Conversation {
 
   @@index([analysisId])
   @@index([userId])
+}
+
+model QuizSession {
+  id         String   @id @default(cuid())
+  analysisId String
+  userId     String
+  score      Int      @default(0)
+  total      Int      @default(0)
+  completed  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  analysis  Analysis      @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questions QuizQuestion[]
+
+  @@index([analysisId])
+  @@index([userId])
+}
+
+model QuizQuestion {
+  id           String      @id @default(cuid())
+  sessionId    String
+  question     String
+  options      String[]
+  correctIndex Int
+  explanation  String
+  userAnswer   Int?
+  correct      Boolean?
+  createdAt    DateTime    @default(now())
+
+  session QuizSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
 }
 
 model Message {

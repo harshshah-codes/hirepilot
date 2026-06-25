@@ -39,3 +39,21 @@ export interface MessageWithRole {
   content: string;
   createdAt: Date;
 }
+
+export interface QuizQuestionData {
+  id: string;
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+  userAnswer: number | null;
+  correct: boolean | null;
+}
+
+export interface QuizSessionData {
+  id: string;
+  score: number;
+  total: number;
+  completed: boolean;
+  questions: QuizQuestionData[];
+}

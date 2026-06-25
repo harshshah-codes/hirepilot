@@ -7,9 +7,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ResultsDashboard } from "@/components/analysis/results-dashboard";
 import { ChatInterface } from "@/components/chat/chat-interface";
+import { QuizTab } from "@/components/analysis/quiz-tab";
 import { getAnalysisById } from "@/actions/analysis";
 import { getConversation, getConversationMessages } from "@/actions/chat";
-import { ArrowLeft, MessageSquare, BarChart3 } from "lucide-react";
+import { ArrowLeft, MessageSquare, BarChart3, Brain } from "lucide-react";
 import type { AnalysisWithResume } from "@/types";
 
 export default function AnalysisDetailPage() {
@@ -102,12 +103,19 @@ export default function AnalysisDetailPage() {
             <MessageSquare className="mr-2 h-4 w-4" />
             Career Coach
           </TabsTrigger>
+          <TabsTrigger value="quiz">
+            <Brain className="mr-2 h-4 w-4" />
+            Quiz
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="analysis" className="mt-0">
           <ResultsDashboard result={result} />
         </TabsContent>
         <TabsContent value="chat" className="mt-0">
-          <ChatInterface analysisId={id} initialConversationId={conversationId} initialMessages={initialMsgs} />
+          <ChatInterface analysisId={id} initialConversationId={conversationId} initialMessages={initialMsgs} jobTitle={analysis.jobTitle} />
+        </TabsContent>
+        <TabsContent value="quiz" className="mt-0">
+          <QuizTab analysisId={id} />
         </TabsContent>
       </Tabs>
     </div>

@@ -20,26 +20,66 @@ interface ChatInterfaceProps {
   analysisId: string;
   initialConversationId?: string;
   initialMessages?: Message[];
+  jobTitle?: string | null;
 }
 
-export function ChatInterface({ analysisId, initialConversationId, initialMessages }: ChatInterfaceProps) {
-  const [messages, setMessages] = useState<Message[]>(initialMessages || []);
+function TypingIndicator() {
+  return (
+    <div className="flex items-center gap-1.5 px-1">
+      <span className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground/40 [animation-delay:0ms]" />
+      <span className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground/40 [animation-delay:150ms]" />
+      <span className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground/40 [animation-delay:300ms]" />
+    </div>
+  );
+}
+
+function buildWelcome(jobTitle?: string | null): Message {
+  const content = jobTitle
+    ? `Hi! I'm your AI career coach for the **${jobTitle}** role. I've reviewed the job analysis and your resume. I can help you with:\n\n- **Interview preparation** — practice questions and talking points\n- **Skill gaps** — what to learn and how to frame existing experience\n- **Resume improvements** — specific tweaks for this role\n- **Salary negotiation** — how to position yourself\n\nWhat would you like to explore?`
+    : `Hi! I'm your AI career coach. I've reviewed the job analysis and your resume. I can help you with:
+
+- **Interview preparation** — practice questions and talking points
+- **Skill gaps** — what to learn and how to frame existing experience
+- **Resume improvements** — specific tweaks for this role
+- **Salary negotiation** — how to position yourself
+
+What would you like to explore?`;
+  return { id: "welcome", role: "assistant", content };
+}
+
+export function ChatInterface({ analysisId, initialConversationId, initialMessages, jobTitle }: ChatInterfaceProps) {
+  const [messages, setMessages] = useState<Message[]>(() => {
+    const welcome = buildWelcome(jobTitle);
+    if (initialMessages && initialMessages.length > 0) {
+      return [welcome, ...initialMessages];
+    }
+    return [welcome];
+  });
   const [conversationId, setConversationId] = useState<string | null>(
     initialConversationId || null,
   );
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const convIdRef = useRef(conversationId);
-  convIdRef.current = conversationId;
   const scrollRef = useRef<HTMLDivElement>(null);
+  const loadedRef = useRef(false);
 
   useEffect(() => {
-    if (initialConversationId && initialMessages?.length === 0) {
+    convIdRef.current = conversationId;
+  }, [conversationId]);
+
+  useEffect(() => {
+    if (loadedRef.current) return;
+    if (initialConversationId) {
+      loadedRef.current = true;
       getConversationMessages(initialConversationId).then((msgs) => {
-        setMessages(msgs.map((m) => ({ id: m.id, role: m.role as "user" | "assistant", content: m.content })));
+        const loaded = msgs.map((m) => ({ id: m.id, role: m.role as "user" | "assistant", content: m.content }));
+        if (loaded.length > 0) {
+          setMessages([buildWelcome(jobTitle), ...loaded]);
+        }
       });
     }
-  }, [initialConversationId, initialMessages?.length]);
+  }, [initialConversationId, jobTitle]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -113,17 +153,6 @@ export function ChatInterface({ analysisId, initialConversationId, initialMessag
       </div>
 
       <ScrollArea ref={scrollRef} className="flex-1 p-4">
-        {messages.length === 0 && (
-          <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
-            <Bot className="h-12 w-12 text-muted-foreground/50" />
-            <div>
-              <p className="font-medium">Ask your career coach anything</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Get personalized advice based on your resume and analysis.
-              </p>
-            </div>
-          </div>
-        )}
         <div className="space-y-4">
           {messages.map((msg) => (
             <div
@@ -155,7 +184,7 @@ export function ChatInterface({ analysisId, initialConversationId, initialMessag
                     </ReactMarkdown>
                   </div>
                 ) : (
-                  isLoading && <Loader2 className="h-4 w-4 animate-spin" />
+                  isLoading && <TypingIndicator />
                 )}
               </div>
             </div>
