@@ -5,6 +5,8 @@ import type { AnalysisResult } from "../schemas/analysis";
 
 const ANALYSIS_SYSTEM_PROMPT = `You are an elite career coach and hiring expert. Analyze the resume against the job description and provide a detailed match analysis.
 
+The matchScore MUST be a genuine 0-100 assessment reflecting the actual overlap. Be critical — a poor match should score 20-40, an average one 50-65, a good one 70-85, and an excellent one 86-100. Use the full range, do not default to a middle value.
+
 Return a JSON object with these fields:
 - matchScore (0-100): Overall match percentage
 - summary: Brief 2-3 sentence summary
@@ -46,6 +48,7 @@ Analyze the match between this resume and job description. Return ONLY valid JSO
           { role: "system", content: ANALYSIS_SYSTEM_PROMPT },
           { role: "user", content: userPrompt },
         ],
+        temperature: 0.7,
         response_format: {
           type: "json_schema",
           json_schema: {
@@ -94,7 +97,7 @@ Analyze the match between this resume and job description. Return ONLY valid JSO
       { role: "system", content: ANALYSIS_SYSTEM_PROMPT },
       { role: "user", content: userPrompt },
     ],
-    temperature: 0.3,
+    temperature: 0.7,
   });
 
   const text = completion.choices[0]?.message?.content;
